@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AralStreak — Study Habit & Focus Timer</title>
+<meta name="description" content="AralStreak helps students build study habits with daily check-ins, streak grids, and a focus timer. Free for 4 habits. Pro from ₱99/month.">
+<meta name="theme-color" content="#0b3b36">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f1e8; --surface:#fffdf7; --ink:#17302c; --muted:#6b7a74;
+  --teal:#0e6b5c; --teal-dark:#0b3b36; --teal-soft:#dff0e9;
+  --amber:#f2a93b; --amber-soft:#fdeed3; --line:#e3ddd0;
+  --red:#c44536; --radius:18px;
+  --shadow:0 8px 28px rgba(23,48,44,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font:inherit}
+svg{display:block}
+.layout{display:flex;min-height:100dvh}
+
+/* Sidebar (desktop) */
+.sidebar{display:none;width:248px;flex:0 0 248px;background:var(--teal-dark);color:#eaf4f0;padding:26px 18px;position:sticky;top:0;height:100dvh;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 22px}
+.brand-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#12836f,#0b3b36);display:grid;place-items:center;border:1px solid rgba(255,255,255,.18)}
+.brand b{font-size:19px;letter-spacing:-.02em}
+.brand small{display:block;color:#9fc4ba;font-size:11.5px;font-weight:500}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;color:#cfe5de;font-weight:600;font-size:15px}
+.nav-btn svg{width:20px;height:20px;flex:0 0 20px}
+.nav-btn:hover{background:rgba(255,255,255,.07)}
+.nav-btn.active{background:#fff;color:var(--teal-dark)}
+.side-foot{margin-top:auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;font-size:13px;line-height:1.5;color:#cfe5de}
+.side-foot b{color:#fff}
+
+/* Main */
+main{flex:1;min-width:0;padding:calc(18px + env(safe-area-inset-top)) 16px 110px;max-width:1060px;margin:0 auto;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.topbar .brand{padding:0;color:var(--ink)}
+.topbar .brand small{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--amber-soft);color:#8a5a12;font-weight:700;font-size:13px;padding:8px 13px;border-radius:999px;white-space:nowrap}
+.pill svg{width:15px;height:15px}
+h1{font-size:clamp(26px,6vw,38px);letter-spacing:-.03em;line-height:1.1}
+.sub{color:var(--muted);margin-top:6px;font-size:15px;line-height:1.55}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat .num{font-size:clamp(22px,5.5vw,32px);font-weight:800;letter-spacing:-.03em}
+.stat .lbl{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px}
+.progress-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:22px}
+.progress-head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:10px}
+.bar{height:12px;background:var(--teal-soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#18a07f);border-radius:999px;transition:width .4s ease}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px}
+.section-head h2{font-size:19px;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;font-weight:700;padding:11px 17px;border-radius:12px;font-size:14.5px;transition:transform .1s,background .15s}
+.btn:hover{background:#0a5a4d}
+.btn:active{transform:scale(.98)}
+.btn svg{width:16px;height:16px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.amber{background:var(--amber);color:#4a3205}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.habits{display:grid;gap:12px}
+.habit{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.habit-top{display:flex;align-items:center;gap:13px}
+.check{width:46px;height:46px;flex:0 0 46px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:all .15s;background:#fff}
+.check svg{width:22px;height:22px}
+.habit.done .check{background:var(--teal);border-color:var(--teal);color:#fff}
+.habit-name{font-weight:750;font-size:16.5px;letter-spacing:-.01em}
+.habit.done .habit-name{color:var(--muted);text-decoration:line-through}
+.habit-meta{color:var(--muted);font-size:13px;margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+.habit-meta b{color:#b97a1d}
+.del{margin-left:auto;color:#b9beb9;padding:8px;border-radius:9px}
+.del:hover{color:var(--red);background:#fbeae7}
+.del svg{width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:14px}
+.cell{aspect-ratio:1;border-radius:4px;background:#ece7da}
+.cell.on{background:var(--teal)}
+.cell.today{outline:2px solid var(--amber);outline-offset:1px}
+.grid-lbl{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-top:7px;font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:34px 18px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);line-height:1.6}
+
+/* Focus */
+.timer-card{background:var(--teal-dark);color:#eaf4f0;border-radius:26px;padding:30px 20px 26px;text-align:center;box-shadow:var(--shadow);margin-top:20px}
+.timer-card .subject-lbl{color:#9fc4ba;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.clock{font-size:clamp(64px,18vw,104px);font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.clock-state{color:#cfe5de;font-size:14.5px;min-height:21px}
+.durations{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+.dur{padding:10px 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);color:#eaf4f0;font-weight:700}
+.dur.active{background:var(--amber);border-color:var(--amber);color:#4a3205}
+.timer-actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.timer-actions .btn{padding:14px 28px;font-size:16px;border-radius:14px}
+.btn.outline-light{background:transparent;border:1.5px solid rgba(255,255,255,.35);color:#fff}
+.focus-form{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:14px;display:grid;gap:14px}
+.field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:7px}
+.field input[type=text]{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.field input:focus{outline:2px solid var(--teal);border-color:transparent}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14.5px}
+.switch-row small{display:block;color:var(--muted);margin-top:2px;line-height:1.45}
+.switch{position:relative;width:52px;height:30px;flex:0 0 52px}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;cursor:pointer;z-index:2;margin:0}
+.switch i{position:absolute;inset:0;background:#d8d2c2;border-radius:999px;transition:.2s}
+.switch i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.switch input:checked + i{background:var(--teal)}
+.switch input:checked + i:after{left:25px}
+
+/* Stats */
+.week{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.day-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.day-bar{width:100%;max-width:44px;background:linear-gradient(180deg,#18a07f,var(--teal));border-radius:8px 8px 4px 4px;min-height:4px;transition:height .4s}
+.day-col span{font-size:12px;color:var(--muted);font-weight:700}
+.day-col b{font-size:12.5px}
+.session{display:flex;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.session:last-child{border-bottom:none}
+.session small{color:var(--muted);display:block;margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h3{font-size:16.5px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:14px;line-height:1.6}
+
+/* Pricing */
+.plans{display:grid;gap:14px;margin-top:20px}
+.plan{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);position:relative}
+.plan.featured{border-color:var(--teal);background:linear-gradient(180deg,#f2faf6,var(--surface))}
+.badge{position:absolute;top:-12px;right:18px;background:var(--amber);color:#4a3205;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;letter-spacing:.04em}
+.plan h3{font-size:17px}
+.price{font-size:36px;font-weight:800;letter-spacing:-.03em;margin:10px 0 2px}
+.price small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}
+.plan .usd{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.plan ul{list-style:none;display:grid;gap:9px;font-size:14.5px;margin-bottom:18px}
+.plan li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.plan li svg{width:17px;height:17px;flex:0 0 17px;color:var(--teal);margin-top:1px}
+.plan .btn{width:100%;justify-content:center;padding:13px}
+.note{color:var(--muted);font-size:13px;line-height:1.65;margin-top:16px}
+
+/* Bottom nav (mobile) */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,247,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:50}
+.bottom-nav .nav-btn{flex:1;flex-direction:column;gap:3px;align-items:center;text-align:center;padding:8px 4px;font-size:11.5px;color:var(--muted);border-radius:12px}
+.bottom-nav .nav-btn.active{background:var(--teal-soft);color:var(--teal-dark)}
+
+/* Modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(11,59,54,.55);display:none;place-items:end center;z-index:80;padding:0}
+.overlay.open{display:grid}
+.modal{background:var(--surface);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.modal h3{font-size:20px;letter-spacing:-.02em;margin-bottom:6px}
+.modal p{color:var(--muted);line-height:1.6;font-size:14.5px;margin-bottom:16px}
+.modal .row{display:flex;gap:10px;margin-top:16px}
+.modal .row .btn{flex:1;justify-content:center;padding:13px}
+.colors{display:flex;gap:9px;margin-top:4px}
+.swatch{width:36px;height:36px;border-radius:11px;border:3px solid transparent}
+.swatch.sel{border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--teal-dark);color:#fff;font-weight:650;font-size:14.5px;padding:13px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(min-width:860px){
+  .sidebar{display:flex}
+  .bottom-nav{display:none}
+  main{padding:36px 40px 60px}
+  .topbar .brand{display:none}
+  .topbar{justify-content:flex-end}
+  .plans{grid-template-columns:repeat(3,1fr);align-items:stretch}
+  .habits{grid-template-columns:1fr 1fr}
+  .overlay{place-items:center;padding:20px}
+  .modal{border-radius:24px}
+  .toast{bottom:32px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f2a93b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-8"/><path d="M22 19H2"/></svg>
+      </div>
+      <div><b>AralStreak</b><small>Study habits, daily</small></div>
+    </div>
+    <button class="nav-btn active" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="m9 15 2 2 4-4"/></svg>Today</button>
+    <button class="nav-btn" data-view="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Focus Timer</button>
+    <button class="nav-btn" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+    <button class="nav-btn" data-view="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6L3 8Z"/></svg>Go Pro</button>
+    <div class="side-foot"><b>Free plan:</b> 4 habits + focus timer.<br><b>Pro:</b> ₱99/month or ₱499/year.<br>Your data stays on this device.</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f2a93b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-8"/><path d="M22 19H2"/></svg>
+        </div>
+        <div><b>AralStreak</b><small>Study habits, daily</small></div>
+      </div>
+      <span class="pill" id="streakPill"></span>
+    </div>
+
+    <!-- TODAY -->
+    <section class="view active" id="view-today">
+      <h1 id="greeting">Today</h1>
+      <p class="sub" id="dateLine"></p>
+      <div class="cards">
+        <div class="stat"><div class="num" id="statDone">0/0</div><div class="lbl">Habits done today</div></div>
+        <div class="stat"><div class="num" id="statFocus">0m</div><div class="lbl">Focus time today</div></div>
+        <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Best streak (days)</div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-head"><span>Daily goal</span><span id="progressPct">0%</span></div>
+        <div class="bar"><i id="progressBar" style="width:0%"></i></div>
+      </div>
+      <div class="section-head">
+        <h2>Your habits</h2>
+        <button class="btn" id="addHabitBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add habit</button>
+      </div>
+      <div class="habits" id="habitList"></div>
+      <p class="note" id="freeNote"></p>
+    </section>
+
+    <!-- FOCUS -->
+    <section class="view" id="view-focus">
+      <h1>Focus timer</h1>
+      <p class="sub">One subject, one timer, no scrolling. Finish a session and it counts toward today.</p>
+      <div class="timer-card">
+        <div class="subject-lbl" id="timerSubject">Ready when you are</div>
+        <div class="clock" id="clock">25:00</div>
+        <div class="clock-state" id="clockState">Pick a length, then press Start.</div>
+        <div class="durations" id="durations">
+          <button class="dur" data-min="10">10 min</button>
+          <button class="dur active" data-min="25">25 min</button>
+          <button class="dur" data-min="45">45 min</button>
+          <button class="dur" data-min="50">50 min</button>
+        </div>
+        <div class="timer-actions">
+          <button class="btn amber" id="startBtn">Start focus</button>
+          <button class="btn outline-light" id="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="focus-form">
+        <div class="field">
+          <label for="subjectInput">What are you studying?</label>
+          <input type="text" id="subjectInput" placeholder="e.g. Calculus, Thesis Chapter 2, English" maxlength="60">
+        </div>
+        <div class="switch-row">
+          <div><b>Auto-check a habit</b><small>When the timer finishes, mark your first unfinished habit as done.</small></div>
+          <label class="switch"><input type="checkbox" id="autoCheck" checked><i></i></label>
+        </div>
+        <div class="switch-row">
+          <div><b>Finish sound</b><small>Play a short chime when the session ends.</small></div>
+          <label class="switch"><input type="checkbox" id="soundOn" checked><i></i></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="view" id="view-stats">
+      <h1>Your progress</h1>
+      <p class="sub">Small days, stacked. Here is the last 7 days of focus time.</p>
+      <div class="cards">
+        <div class="stat"><div class="num" id="statTotalFocus">0m</div><div class="lbl">Total focus time</div></div>
+        <div class="stat"><div class="num" id="statSessions">0</div><div class="lbl">Sessions finished</div></div>
+        <div class="stat"><div class="num" id="statRate">0%</div><div class="lbl">Habit completion (28d)</div></div>
+      </div>
+      <div class="card">
+        <h3>Focus minutes — last 7 days</h3>
+        <div class="week" id="weekChart"></div>
+      </div>
+      <div class="card">
+        <h3>Recent sessions</h3>
+        <div id="sessionList"></div>
+      </div>
+      <div class="card">
+        <h3>Backup your data</h3>
+        <p>Everything is saved only on this device. Export a backup file before switching phones, and import it anytime.</p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn ghost" id="exportBtn">Export backup</button>
+          <button class="btn ghost" id="importBtn">Import backup</button>
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRO -->
+    <section class="view" id="view-pro">
+      <h1>AralStreak Pro</h1>
+      <p class="sub">Free forever for 4 habits. Pro removes the limits for students who want the full system — priced for a student budget, not a US salary.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <div class="price">₱0<small> forever</small></div>
+          <div class="usd">$0 — no card needed</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Up to 4 habits</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Focus timer (10–50 min)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Streaks + 28-day grid</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Export / import backup</li>
+          </ul>
+          <button class="btn ghost" data-plan="free">Current plan</button>
+        </div>
+        <div class="plan featured">
+          <span class="badge">BEST FOR STUDENTS</span>
+          <h3>Pro Yearly</h3>
+          <div class="price">₱499<small> / year</small></div>
+          <div class="usd">US $14.99/year · about ₱42/month</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Unlimited habits</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Custom timer lengths</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Full-year heatmap + charts</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Reminders + home-screen widget*</li>
+          </ul>
+          <button class="btn" data-plan="yearly">Get Pro Yearly</button>
+        </div>
+        <div class="plan">
+          <h3>Pro Monthly / Lifetime</h3>
+          <div class="price">₱99<small> / month</small></div>
+          <div class="usd">US $2.99/month · or ₱1,499 / $39.99 lifetime</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Everything in Pro Yearly</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Cancel anytime (monthly)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Lifetime: pay once, keep forever</li>
+          </ul>
+          <button class="btn ghost" data-plan="monthly">Get Pro Monthly</button>
+        </div>
+      </div>
+      <p class="note">*Reminders and widgets arrive with the App Store / Google Play version. This web version is the free public launch — tap a Pro plan to preview Pro features here at no charge while the store version is being prepared. No payment is taken on this page.</p>
+      <div class="card" style="margin-top:18px">
+        <h3>Privacy, plain and simple</h3>
+        <p>No account. No ads. No tracking. Your habits and sessions never leave this device unless you export a backup yourself.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Main">
+  <button class="nav-btn active" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="m9 15 2 2 4-4"/></svg>Today</button>
+  <button class="nav-btn" data-view="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Focus</button>
+  <button class="nav-btn" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+  <button class="nav-btn" data-view="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6L3 8Z"/></svg>Pro</button>
+</nav>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const KEY = "aralstreak_v1";
+const FREE_LIMIT = 4;
+const COLORS = ["#0e6b5c","#f2a93b","#3b82c4","#c44536","#7a5fc0","#2a9d8f"];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function dayKey(d){ const x=new Date(d); x.setHours(0,0,0,0);
+  return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+const todayKey = () => dayKey(new Date());
+const uid = () => Math.random().toString(36).slice(2,9);
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ state = null; }
+if(!state || !Array.isArray(state.habits)){
+  state = {
+    habits: [
+      {id:uid(), name:"Study 25 minutes", color:COLORS[0], done:{}},
+      {id:uid(), name:"Read class notes", color:COLORS[2], done:{}},
+      {id:uid(), name:"No phone in bed", color:COLORS[1], done:{}},
+      {id:uid(), name:"Sleep before 11 PM", color:COLORS[4], done:{}}
+    ],
+    sessions: [], proPreview:false
+  };
+  save();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3200); }
+
+/* ---------- streaks ---------- */
+function streakOf(h){
+  let n=0, d=new Date();
+  if(!h.done[dayKey(d)]) d=addDays(d,-1);
+  while(h.done[dayKey(d)]){ n++; d=addDays(d,-1); }
+  return n;
+}
+function bestStreak(){
+  let best=0;
+  for(const h of state.habits){
+    const days=Object.keys(h.done).filter(k=>h.done[k]).sort();
+    let run=0, prev=null;
+    for(const k of days){
+      run = (prev && dayKey(addDays(new Date(prev+"T12:00"),1))===k) ? run+1 : 1;
+      best=Math.max(best,run); prev=k;
+    }
+  }
+  return best;
+}
+function focusMinutesOn(key){ return state.sessions.filter(s=>s.date===key).reduce((a,s)=>a+s.minutes,0); }
+function fmtMin(m){ return m>=60 ? Math.floor(m/60)+"h "+(m%60? (m%60)+"m":"") : m+"m"; }
+const esc = s => s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- render ---------- */
+function render(){
+  const now=new Date(), tk=todayKey();
+  const hour=now.getHours();
+  $("#greeting").textContent = hour<12 ? "Good morning" : hour<18 ? "Good afternoon" : "Good evening";
+  $("#dateLine").textContent = now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"}) +
+    " — check off each habit as you finish it.";
+  const doneCount = state.habits.filter(h=>h.done[tk]).length;
+  const total = state.habits.length;
+  $("#statDone").textContent = doneCount+"/"+total;
+  $("#statFocus").textContent = fmtMin(focusMinutesOn(tk));
+  $("#statBest").textContent = bestStreak();
+  const pct = total ? Math.round(doneCount/total*100) : 0;
+  $("#progressPct").textContent = pct+"%";
+  $("#progressBar").style.width = pct+"%";
+  const topStreak = state.habits.reduce((a,h)=>Math.max(a,streakOf(h)),0);
+  $("#streakPill").innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-3 2 1.2 3 3.2 3 5.5A8 8 0 0 1 4 13c0-4 3.5-6 5-9 1 1.5 1.6 2.6 1.8 4C11.6 6.4 11.8 4.6 12 3Z"/></svg>' +
+    topStreak + (topStreak===1?" day streak":" day streak");
+  $("#freeNote").textContent = state.proPreview
+    ? "Pro preview is on — unlimited habits unlocked for testing. Store pricing: ₱99/month · ₱499/year · ₱1,499 lifetime."
+    : "Free plan: "+total+" of "+FREE_LIMIT+" habits used. Pro (₱99/month · ₱499/year) unlocks unlimited habits.";
+
+  const list=$("#habitList");
+  if(!total){
+    list.innerHTML='<div class="empty">No habits yet.<br>Tap <b>Add habit</b> to create your first one.</div>';
+  } else {
+    list.innerHTML = state.habits.map(h=>{
+      const cells=[];
+      for(let i=27;i>=0;i--){
+        const k=dayKey(addDays(now,-i));
+        cells.push('<div class="cell'+(h.done[k]?" on":"")+(i===0?" today":"")+'"'+
+          (h.done[k]?' style="background:'+h.color+'"':"")+' title="'+k+'"></div>');
+      }
+      const s=streakOf(h);
+      return '<article class="habit'+(h.done[tk]?" done":"")+'">'+
+        '<div class="habit-top">'+
+          '<button class="check" data-toggle="'+h.id+'" aria-label="Mark '+esc(h.name)+' done for today">'+
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></button>'+
+          '<div><div class="habit-name">'+esc(h.name)+'</div>'+
+          '<div class="habit-meta"><span><b>'+s+'</b> day streak</span><span>'+Object.keys(h.done).filter(k=>h.done[k]).length+' total check-ins</span></div></div>'+
+          '<button class="del" data-del="'+h.id+'" aria-label="Delete '+esc(h.name)+'">'+
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>'+
+        '</div>'+
+        '<div class="grid">'+cells.join("")+'</div>'+
+        '<div class="grid-lbl"><span>28 days ago</span><span>Today</span></div>'+
+      '</article>';
+    }).join("");
+  }
+  renderStats();
+}
+
+function renderStats(){
+  const totalMin = state.sessions.reduce((a,s)=>a+s.minutes,0);
+  $("#statTotalFocus").textContent = fmtMin(totalMin);
+  $("#statSessions").textContent = state.sessions.length;
+  let possible=0, done=0;
+  for(let i=0;i<28;i++){
+    const k=dayKey(addDays(new Date(),-i));
+    for(const h of state.habits){ possible++; if(h.done[k]) done++; }
+  }
+  $("#statRate").textContent = possible ? Math.round(done/possible*100)+"%" : "0%";
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=addDays(new Date(),-i);
+    days.push({label:d.toLocaleDateString(undefined,{weekday:"narrow"}), min:focusMinutesOn(dayKey(d))});
+  }
+  const max=Math.max(25,...days.map(d=>d.min));
+  $("#weekChart").innerHTML = days.map(d=>
+    '<div class="day-col"><b>'+(d.min||"")+'</b><div class="day-bar" style="height:'+Math.max(3,d.min/max*100)+'%"></div><span>'+d.label+'</span></div>'
+  ).join("");
+  const recent=[...state.sessions].reverse().slice(0,8);
+  $("#sessionList").innerHTML = recent.length ? recent.map(s=>
+    '<div class="session"><div><b>'+esc(s.subject||"Focus session")+'</b><small>'+
+    new Date(s.date+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</small></div><b>'+s.minutes+' min</b></div>'
+  ).join("") : '<p style="color:var(--muted);font-size:14px;line-height:1.6">No sessions yet. Finish your first focus timer and it will show up here.</p>';
+}
+
+/* ---------- habits actions ---------- */
+document.addEventListener("click", e=>{
+  const t=e.target.closest("[data-toggle]");
+  if(t){
+    const h=state.habits.find(x=>x.id===t.dataset.toggle);
+    if(h){ const tk=todayKey();
+      if(h.done[tk]) delete h.done[tk]; else { h.done[tk]=true; toast("Nice — "+h.name+" done for today."); }
+      save(); render();
+    }
+    return;
+  }
+  const d=e.target.closest("[data-del]");
+  if(d){
+    const h=state.habits.find(x=>x.id===d.dataset.del);
+    if(h) openModal(
+      "<h3>Delete this habit?</h3><p>“"+esc(h.name)+"” and its streak history will be removed from this device. This cannot be undone.</p>"+
+      '<div class="row"><button class="btn ghost" data-close>Keep it</button><button class="btn" id="confirmDel" style="background:var(--red)">Delete</button></div>'
+    ), $("#confirmDel").onclick=()=>{ state.habits=state.habits.filter(x=>x.id!==h.id); save(); closeModal(); render(); toast("Habit deleted."); };
+  }
+});
+
+function openModal(html){ $("#modalBox").innerHTML=html; $("#overlay").classList.add("open");
+  $$("#modalBox [data-close]").forEach(b=>b.onclick=closeModal); }
+function closeModal(){ $("#overlay").classList.remove("open"); }
+$("#overlay").addEventListener("click", e=>{ if(e.target.id==="overlay") closeModal(); });
+
+$("#addHabitBtn").onclick=()=>{
+  if(!state.proPreview && state.habits.length>=FREE_LIMIT){
+    openModal("<h3>Free limit reached</h3><p>Free includes "+FREE_LIMIT+" habits. Pro unlocks unlimited habits for <b>₱99/month</b> or <b>₱499/year</b> (₱1,499 lifetime). Preview Pro free on this web version while the store app is being prepared.</p>"+
+      '<div class="row"><button class="btn ghost" data-close>Not now</button><button class="btn amber" id="previewPro">Preview Pro free</button></div>');
+    $("#previewPro").onclick=()=>{ state.proPreview=true; save(); closeModal(); render(); toast("Pro preview on — unlimited habits unlocked."); $("#addHabitBtn").click(); };
+    return;
+  }
+  let color=COLORS[state.habits.length%COLORS.length];
+  openModal("<h3>New habit</h3><p>Keep it small and daily. Example: “Review flashcards”, “Walk 10 minutes”, “Read 5 pages”.</p>"+
+    '<div class="field"><label for="habitName">Habit name</label><input type="text" id="habitName" maxlength="48" placeholder="e.g. Review flashcards"></div>'+
+    '<div class="field" style="margin-top:14px"><label>Color</label><div class="colors">'+
+    COLORS.map(c=>'<button class="swatch'+(c===color?" sel":"")+'" data-color="'+c+'" style="background:'+c+'" aria-label="Pick color"></button>').join("")+
+    '</div></div><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="saveHabit">Add habit</button></div>');
+  $$("#modalBox .swatch").forEach(s=>s.onclick=()=>{ color=s.dataset.color;
+    $$("#modalBox .swatch").forEach(x=>x.classList.toggle("sel",x===s)); });
+  const input=$("#habitName"); input.focus();
+  const submit=()=>{
+    const name=input.value.trim();
+    if(!name){ toast("Type a habit name first."); input.focus(); return; }
+    state.habits.push({id:uid(),name,color,done:{}}); save(); closeModal(); render();
+    toast("Habit added: "+name);
+  };
+  $("#saveHabit").onclick=submit;
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+};
+
+/* ---------- navigation ---------- */
+function showView(name){
+  $$(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
+  $$(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.view===name));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$$(".nav-btn").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+
+/* ---------- focus timer ---------- */
+let durationMin=25, remainingSec=25*60, endAt=null, tick=null, running=false;
+function drawClock(){
+  const m=Math.floor(remainingSec/60), s=remainingSec%60;
+  $("#clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  document.title = running ? $("#clock").textContent+" · AralStreak Focus" : "AralStreak — Study Habit & Focus Timer";
+}
+$$("#durations .dur").forEach(b=>b.onclick=()=>{
+  if(running){ toast("Pause or reset the timer before changing the length."); return; }
+  $$("#durations .dur").forEach(x=>x.classList.toggle("active",x===b));
+  durationMin=+b.dataset.min; remainingSec=durationMin*60;
+  $("#clockState").textContent="Pick a length, then press Start."; drawClock();
+});
+function chime(){
+  if(!$("#soundOn").checked) return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [660,880,990].forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.frequency.value=f; o.type="sine";
+      g.gain.setValueAtTime(.0001,ctx.currentTime+i*.18);
+      g.gain.exponentialRampToValueAtTime(.22,ctx.currentTime+i*.18+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.18+.5);
+      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime+i*.18); o.stop(ctx.currentTime+i*.18+.55);
+    });
+  }catch(e){}
+}
+function finishSession(){
+  running=false; clearInterval(tick); endAt=null; remainingSec=durationMin*60;
+  const subject=$("#subjectInput").value.trim()||"Focus session";
+  state.sessions.push({date:todayKey(), minutes:durationMin, subject});
+  let checked="";
+  if($("#autoCheck").checked){
+    const h=state.habits.find(x=>!x.done[todayKey()]);
+    if(h){ h.done[todayKey()]=true; checked=" “"+h.name+"” checked off."; }
+  }
+  save(); render(); drawClock();
+  $("#startBtn").textContent="Start focus";
+  $("#clockState").textContent="Session complete. Take a short break — you earned it.";
+  $("#timerSubject").textContent="Done: "+subject;
+  chime();
+  toast("Focus complete: "+durationMin+" minutes."+checked);
+  if("Notification" in window && Notification.permission==="granted"){
+    try{ new Notification("AralStreak — focus complete",{body:durationMin+" minutes of "+subject+" done."}); }catch(e){}
+  }
+}
+$("#startBtn").onclick=()=>{
+  if(running){
+    running=false; clearInterval(tick);
+    remainingSec=Math.max(0,Math.round((endAt-Date.now())/1000)); endAt=null;
+    $("#startBtn").textContent="Resume";
+    $("#clockState").textContent="Paused. Your progress is kept — resume when ready.";
+    drawClock(); return;
+  }
+  if(remainingSec<=0) remainingSec=durationMin*60;
+  running=true; endAt=Date.now()+remainingSec*1000;
+  $("#startBtn").textContent="Pause";
+  const subject=$("#subjectInput").value.trim();
+  $("#timerSubject").textContent=subject||"Focus session";
+  $("#clockState").textContent="Focusing… phone down, one subject only.";
+  if("Notification" in window && Notification.permission==="default") Notification.requestPermission().catch(()=>{});
+  clearInterval(tick);
+  tick=setInterval(()=>{
+    remainingSec=Math.max(0,Math.round((endAt-Date.now())/1000));
+    drawClock();
+    if(remainingSec<=0) finishSession();
+  },250);
+  drawClock();
+};
+$("#resetBtn").onclick=()=>{
+  running=false; clearInterval(tick); endAt=null; remainingSec=durationMin*60;
+  $("#startBtn").textContent="Start focus";
+  $("#clockState").textContent="Pick a length, then press Start.";
+  $("#timerSubject").textContent="Ready when you are";
+  drawClock();
+};
+
+/* ---------- backup ---------- */
+$("#exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="aralstreak-backup-"+todayKey()+".json";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Backup downloaded.");
+};
+$("#importBtn").onclick=()=>$("#importFile").click();
+$("#importFile").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(txt=>{
+    try{
+      const data=JSON.parse(txt);
+      if(!data || !Array.isArray(data.habits) || !Array.isArray(data.sessions)) throw new Error("bad file");
+      state={habits:data.habits, sessions:data.sessions, proPreview:!!data.proPreview};
+      save(); render(); toast("Backup imported.");
+    }catch(err){ toast("That file is not a valid AralStreak backup."); }
+    e.target.value="";
+  });
+});
+
+/* ---------- pricing ---------- */
+$$("[data-plan]").forEach(b=>b.onclick=()=>{
+  const plan=b.dataset.plan;
+  if(plan==="free"){ showView("today"); toast("You are on the Free plan — 4 habits included."); return; }
+  const label = plan==="yearly" ? "Pro Yearly — ₱499/year ($14.99)" : "Pro Monthly — ₱99/month ($2.99), or ₱1,499 lifetime";
+  openModal("<h3>"+label+"</h3><p>The paid store version (App Store / Google Play) is being prepared, so no payment is taken here. Preview every Pro feature free on this web version now — unlimited habits included.</p>"+
+    '<div class="row"><button class="btn ghost" data-close>Not now</button><button class="btn amber" id="previewPro2">Preview Pro free</button></div>');
+  $("#previewPro2").onclick=()=>{ state.proPreview=true; save(); closeModal(); render();
+    toast("Pro preview on — unlimited habits unlocked."); showView("today"); };
+});
+
+render(); drawClock();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
